@@ -68,3 +68,26 @@ An external assessment of a deployed payment system would also require
 authorised access to identity, entitlement and posting records, reconciliation
 of the full population and evidence that every path enforces the rule. Those
 are outside the scope of this exercise.
+
+## Worked mapping for a risk owner
+
+The [review example](../examples/segregation-review.json) connects the
+fictional O1 and P1 revisions to a question about separation of duties.
+[FCA Handbook SYSC 5.1.7 R](https://handbook.fca.org.uk/handbook/sysc5)
+addresses senior personnel at a common platform firm. Read 5.1.7A G and
+the applicable scope provisions before deciding how the material relates
+to another firm. The dates in the example identify displayed provisions.
+Recheck the effective text for the relevant activity and period.
+
+RC-001 shows one possible decision rule. The illustrative £50,000 threshold
+comes from the lab. No regulatory threshold or interpretation is encoded.
+The mapping is an unsigned review aid outside the packet. It confers no
+authority and is never evaluated as a compliance result.
+
+If the source changes, route the interpretation to the responsible reviewer.
+Run `node ocaf.mjs impact RC-001 obligation` to find the downstream case
+elements. To rehearse an approved change, change O1 to O2 in a separate copy
+of the current context. Replaying the original packet against that copy must
+flag the obligation revision. Archive the earlier decision alongside the
+new review. A software change can be traced in the opposite direction with
+`node ocaf.mjs trace RC-001 claim`.
