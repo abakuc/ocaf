@@ -1,0 +1,4 @@
+/target/
+/demo/control.wasm
+/evidence/
+/demo/context.json
