@@ -59,3 +59,12 @@ test('OSCAL represents a replay only and retains stale results',()=>{
  assert.equal(run(pin,'file:///plan').status,2);
  assert.equal(run('0'.repeat(64),'https://example.org/plan').status,2);
 });
+test('review example stays unassessed and an obligation revision requires review',()=>{
+ const review=JSON.parse(readFileSync('examples/segregation-review.json','utf8'));
+ assert.equal(review.control,p.id);
+ assert.equal(review.applicability,'unassessed');
+ assert.equal(review.thresholdOrigin,'synthetic_policy');
+ assert.equal(review.obligation,c.obligation);
+ assert.equal(review.policy,c.policy);
+ assert.equal(replay({},{...c,obligation:'O2'}).assessment,'reassess');
+});

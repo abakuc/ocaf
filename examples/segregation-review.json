@@ -1,0 +1,23 @@
+{
+  "profile": "ocaf.review-example.v1",
+  "source": "https://handbook.fca.org.uk/handbook/sysc5",
+  "jurisdiction": "UK",
+  "references": [
+    {"section": "SYSC 5.1.7 R", "displayedDate": "2018-01-03", "topic": "segregation arrangements and conflicts"},
+    {"section": "SYSC 5.1.7A G", "displayedDate": "2018-01-03", "topic": "applicability for other firms"},
+    {"section": "SYSC 5.1.8 G", "displayedDate": "2007-01-01", "topic": "internal control rationale"}
+  ],
+  "reviewOwner": "Example Risk Office",
+  "applicability": "unassessed",
+  "obligation": "O1",
+  "policy": "P1",
+  "control": "RC-001",
+  "relationship": "illustrative_partial",
+  "thresholdOrigin": "synthetic_policy",
+  "openQuestions": [
+    "Which firm category, activities and effective text apply?",
+    "Who approved the arrangements and reviewed conflicts?",
+    "Can credentials, delegations or emergency paths defeat separation?",
+    "Can postings without a corresponding decision be detected?"
+  ]
+}
