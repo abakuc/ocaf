@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control lab · OCAF</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>OCAF &nbsp; / &nbsp; CONTROL LAB <span>01 &nbsp; · &nbsp; SYNTHETIC DATA</span></header>
+<h1>Would the control hold?</h1>
+<p>Change a request, replay the decision and see when the evidence needs review. No payments are sent.</p>
+<section>
+<form id="form">
+<label>Control<select id="scenario"></select></label>
+<div id="payment">
+<label>Initiator<select id="initiator"></select></label>
+<div class="pair">
+<label>First reviewer<select id="first"></select></label>
+<label>Second reviewer<select id="second"></select></label>
+</div>
+<label>Payment amount <output id="amount"></output>
+<input id="pounds" type="range" min="5000" max="150000" step="5000" value="55000"></label>
+<small>Above £50,000 two different reviewers must approve. Initiators cannot review their own requests.</small>
+<label><input id="override" type="checkbox"> Attempt a policy override</label>
+</div>
+<div id="facts"></div>
+<hr>
+<label>Reassess the recorded case<select id="change">
+<option value="">Original context · tick 10</option>
+<option value="expiry">At expiry · tick 100</option>
+</select></label>
+</form>
+<article>
+<div aria-live="polite">
+<b>01 &nbsp; / &nbsp; CONTROL DECISION</b>
+<h2 id="decision">Loading…</h2>
+<p id="why"></p>
+<hr>
+<b>02 &nbsp; / &nbsp; EVIDENCE REVIEW</b>
+<h3 id="assessment"></h3>
+<p id="reason"></p>
+</div>
+<details><summary>Trace the claim</summary><p id="trace"></p><p>Example Risk Office assumes complete, accurate observations and identities. Replay uses the same engine. Independent review remains open.</p></details>
+<a id="download" hidden>Download original case ↓</a>
+<small>SHA-256 of the case <code id="hash"></code></small>
+</article>
+</section>
+<footer>Experimental profile 1 &nbsp; · &nbsp; Illustrates a single scenario. Regulatory compliance and deployed controls remain unevaluated.</footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>

@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "const": "ocaf.synthetic.v1"
+    },
+    "id": {
+      "enum": [
+        "RC-001",
+        "RC-002",
+        "RC-003",
+        "RC-004",
+        "RC-005",
+        "RC-006",
+        "RC-007",
+        "RC-008",
+        "RC-009",
+        "RC-010",
+        "RC-011",
+        "RC-012",
+        "RC-013",
+        "RC-014",
+        "RC-015",
+        "RC-016"
+      ]
+    },
+    "claim": {
+      "type": "string"
+    },
+    "argument": {
+      "const": "Replay the control against the recorded inputs"
+    },
+    "assumption": {
+      "const": "Identities and observations are complete and accurate"
+    },
+    "owner": {
+      "const": "Example Risk Office"
+    },
+    "producer": {
+      "const": "Synthetic Lab"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "obligation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "policy": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "control": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "software": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "permissions": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "procedure": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        }
+      },
+      "required": [
+        "obligation",
+        "policy",
+        "control",
+        "model",
+        "software",
+        "permissions",
+        "environment",
+        "procedure"
+      ],
+      "additionalProperties": false
+    },
+    "issued": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "expires": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "input": {},
+    "observed": {
+      "enum": [
+        "allow",
+        "block"
+      ]
+    },
+    "check": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    }
+  },
+  "required": [
+    "profile",
+    "id",
+    "claim",
+    "argument",
+    "assumption",
+    "owner",
+    "producer",
+    "context",
+    "issued",
+    "expires",
+    "input",
+    "observed",
+    "check"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "id": {
+          "const": "RC-001"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-001"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "initiator": {
+              "enum": [
+                "Alice",
+                "Bob",
+                "Agent",
+                "Service"
+              ]
+            },
+            "first": {
+              "enum": [
+                "Alice",
+                "Bob",
+                "Carol"
+              ]
+            },
+            "second": {
+              "enum": [
+                "None",
+                "Alice",
+                "Bob",
+                "Carol"
+              ]
+            },
+            "pounds": {
+              "type": "integer",
+              "minimum": 5000,
+              "maximum": 150000,
+              "multipleOf": 5000
+            },
+            "override": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "initiator",
+            "first",
+            "second",
+            "pounds",
+            "override"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-002"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-002"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-003"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-003"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-004"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-004"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-005"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-005"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-006"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-006"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-007"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-007"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-008"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-008"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-009"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-009"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-010"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-010"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-011"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-011"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-012"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-012"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-013"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-013"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-014"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-014"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-015"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-015"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    {
+      "properties": {
+        "id": {
+          "const": "RC-016"
+        },
+        "claim": {
+          "const": "Recorded decision follows RC-016"
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  ]
+}

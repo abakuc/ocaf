@@ -1,0 +1,84 @@
+name: Reference qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  no-new-python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Keep the public profile free of Python sources and scripts
+        run: |
+          git ls-files -z | node --input-type=module -e '
+            import fs from "node:fs";
+            for(const file of fs.readFileSync(0,"utf8").split("\0").filter(Boolean)){
+              if(!fs.lstatSync(file).isFile() || /\.(py[ciwz]?|ipynb)$/i.test(file) || /^#![^\n]*python/i.test(fs.readFileSync(file,"utf8")))process.exit(1);
+            }'
+  implementation:
+    name: implementation-${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Native and WebAssembly conformance
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          cargo fmt --check
+          make check
+          node ocaf.mjs verify examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 > replay.json
+          cat replay.json
+      - name: Exercise desktop and narrow browser layouts
+        if: runner.arch == 'X64'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          node --input-type=module -e '
+            import http from "node:http";
+            import fs from "node:fs";
+            http.createServer((req,res)=>{
+              const file=req.url==="/" ? "/index.html" : req.url;
+              if(!/^\/[a-z]+\.(html|mjs|json|css|wasm)$/.test(file)||!fs.existsSync("demo"+file))return res.writeHead(404).end();
+              res.setHeader("Content-Type",{"html":"text/html","css":"text/css","mjs":"text/javascript","json":"application/json","wasm":"application/wasm"}[file.split(".")[1]]);
+              fs.createReadStream("demo"+file).pipe(res);
+            }).listen(8080,"127.0.0.1");' &
+          trap 'kill "$!"' EXIT
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/browser.cjs
+      - name: Record evaluated inputs
+        run: |
+          git rev-parse HEAD > revision.txt
+          rustc -Vv >> revision.txt
+          node -v >> revision.txt
+          sha256sum demo/* examples/* schemas/* ocaf.mjs replay.json revision.txt > SHA256SUMS
+          cat revision.txt replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ocaf-${{ runner.arch }}-${{ github.sha }}
+          retention-days: 30
+          path: |
+            demo/
+            examples/
+            schemas/
+            ocaf.mjs
+            LICENSE
+            NOTICE.md
+            README.md
+            specs/protocol.md
+            docs/
+            proofs/README.md
+            replay.json
+            revision.txt
+            SHA256SUMS
