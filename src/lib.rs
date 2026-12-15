@@ -34,7 +34,7 @@ pub extern "C" fn assess(bound: u32, fresh: u32, replayed: u32, passing: u32) ->
     if (bound | fresh | replayed | passing) > 1 {
         return -1;
     }
-    (15 ^ (bound | fresh << 1 | replayed << 2 | passing << 3)) as i32
+    (15 ^ (bound | (fresh << 1) | (replayed << 2) | (passing << 3))) as i32
 }
 
 #[cfg(test)]
@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn no_support_without_every_condition() {
         for mask in 0..16 {
-            let result = assess(mask & 1, mask >> 1 & 1, mask >> 2 & 1, mask >> 3);
+            let result = assess(mask & 1, (mask >> 1) & 1, (mask >> 2) & 1, mask >> 3);
             assert_eq!(result == 0, mask == 15);
         }
         assert_eq!(assess(2, 1, 1, 1), -1);
