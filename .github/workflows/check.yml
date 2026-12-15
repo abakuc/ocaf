@@ -42,6 +42,29 @@ jobs:
           make check
           node ocaf.mjs verify examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 > replay.json
           cat replay.json
+      - name: Export an OSCAL assessment observation
+        run: |
+          node ocaf.mjs oscal examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 https://example.org/synthetic-plan "$(date -u +%FT%T.000Z)" > observation.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: runner.arch == 'X64'
+        with:
+          repository: abakuc/unimatrix
+          ref: 2d99506d0b20f9e8c9122cc0a3f7f03adead10f0
+          path: unimatrix
+          persist-credentials: false
+      - name: Check OSCAL schema and rehearse signed Unimatrix transport
+        if: runner.arch == 'X64'
+        run: |
+          curl -fsSL --retry 3 https://github.com/usnistgov/OSCAL/releases/download/v1.2.3/oscal_assessment-results_schema.json -o "$RUNNER_TEMP/schema.json"
+          echo "4034e2032332dbf597e59e0646ec16c2c31df992962490371e91f47b219ff42c  $RUNNER_TEMP/schema.json" | sha256sum -c -
+          npm install --prefix "$RUNNER_TEMP/schema" --ignore-scripts --no-audit --no-fund ajv@8.17.1 ajv-formats@3.0.1
+          NODE_PATH="$RUNNER_TEMP/schema/node_modules" node -e '
+            const ajv=new (require("ajv"))({strict:false,allErrors:true});
+            require("ajv-formats")(ajv);
+            const check=ajv.compile(require(process.env.RUNNER_TEMP+"/schema.json"));
+            if(!check(require("./observation.json")))throw Error(JSON.stringify(check.errors));'
+          cargo build --manifest-path unimatrix/Cargo.toml --locked -p unimatrix
+          bash interop/rehearse.sh unimatrix/target/debug/unimatrix "$GITHUB_SHA"
       - name: Exercise desktop and narrow browser layouts
         if: runner.arch == 'X64'
         run: |
@@ -62,7 +85,7 @@ jobs:
           git rev-parse HEAD > revision.txt
           rustc -Vv >> revision.txt
           node -v >> revision.txt
-          sha256sum demo/* examples/* schemas/* ocaf.mjs replay.json revision.txt > SHA256SUMS
+          sha256sum demo/* examples/* schemas/* ocaf.mjs oscal.mjs replay.json revision.txt > SHA256SUMS
           cat revision.txt replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -73,6 +96,9 @@ jobs:
             examples/
             schemas/
             ocaf.mjs
+            oscal.mjs
+            observation.json
+            transport/
             LICENSE
             NOTICE.md
             README.md

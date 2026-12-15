@@ -24,3 +24,17 @@ The result is the evaluation of one recorded scenario. A blocked payment can
 be the expected outcome. A failure of the observation to match the reference
 decision is a conflict. This profile cannot establish completeness of real logs,
 permission enforcement outside the model, human independence or deployment identity.
+
+## Optional interchange adapters
+
+An OSCAL export must run the same offline verification with external pins.
+Represent one TEST observation against the named synthetic control. Include
+the exact replay result, current context digest and packet digest. Preserve
+reassessment and conflicts. Never infer a finding or a satisfied obligation.
+Supply a plan URI and a UTC collection timestamp separately from the scenario
+tick. The adapter makes no claim about the validity of the supplied plan.
+
+For transport, bind the packet, context, replay, OSCAL projection, checker
+and its adapters in a Unimatrix release inventory. Match exact source,
+version, public key and every asset. No release, review or mathematical
+status may follow from inventory verification. Test keys confer no authority.

@@ -40,3 +40,28 @@ without changing key order. The lab uses synthetic data entirely in the browser.
 See [control examples](docs/controls.md), the [integration plan](docs/integration.md)
 and [how to assess a denial](docs/denial.md). This is a draft profile. It has
 no authority to approve real transactions or certify compliance.
+
+## Export an observation
+
+Use the same inputs as verify with the oscal command, then append a plan URL and
+the actual UTC collection time. This example supplies a placeholder plan.
+
+```sh
+node ocaf.mjs oscal examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 https://example.org/synthetic-plan "$(date -u +%FT%T.000Z)"
+```
+
+The [OSCAL assessment results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/)
+projection carries a TEST observation. Schema validation covers structure only.
+The producer supplies the plan and time. The graph remains in replay.json.
+
+The x64 run also creates a signed Unimatrix inventory under transport.
+To inspect it with the pinned Unimatrix binary, supply the exact workflow
+commit and a separately trusted public key from outside the packet.
+
+```sh
+unimatrix release verify transport/envelope.json --source "$COMMIT" --version ocaf-synthetic.1 --public-key "$KEY" --directory transport/assets
+```
+
+CI generates a disposable key. Using transport/test.pub exercises integrity
+only. It cannot establish organisational identity. Retain original layout
+outside transport for replay. Never run files merely because a bundle verifies.
