@@ -16,7 +16,7 @@ a matching replay. Quarantine unmapped fields and unsupported argument structure
 | [OpenAssurance.AI](https://openassurance.ai/foundations) | Compare scope, control and decision identities across revisions | Confidence and support have different meanings |
 | [Agent Assure](https://github.com/acblabs/agent-assure) | Treat a release report as an observation | An unevaluated report remains a producer assertion |
 
-These are research targets. No adapter, equivalence or standards certification
+An experimental one-way OSCAL export now exists. The remaining mappings are research targets. No equivalence or standards certification
 is implied. Evaluate York AMLAS and SACE lifecycle arguments separately before
 adopting a safety profile. Use synthetic examples and publish mapping losses.
 

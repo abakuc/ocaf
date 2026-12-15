@@ -46,3 +46,16 @@ test('offline CLI pin and exit status',()=>{
  assert.equal(run(pin,'100').status,1);
  assert.equal(run('0'.repeat(64),'10').status,2);
 });
+test('OSCAL represents a replay only and retains stale results',()=>{
+ const pin=readFileSync('examples/SHA256SUMS','utf8').slice(0,64);
+ const run=(hash,plan)=>spawnSync(process.execPath,['ocaf.mjs','oscal','examples/payment.json',hash,'examples/context.json','100',plan,'2026-12-15T00:00:00.000Z']);
+ const result=run(pin,'https://example.org/plan');
+ assert.equal(result.status,1);
+ const [row]=JSON.parse(result.stdout)['assessment-results'].results;
+ assert.equal(row.findings,undefined);
+ const fields=Object.fromEntries(row.observations[0].props.map(x=>[x.name,x.value]));
+ assert.equal(fields.assessment,'reassess');
+ assert.equal(fields.packet,pin);
+ assert.equal(run(pin,'file:///plan').status,2);
+ assert.equal(run('0'.repeat(64),'https://example.org/plan').status,2);
+});

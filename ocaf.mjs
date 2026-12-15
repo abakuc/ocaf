@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
+import {exportObservation} from './oscal.mjs';
 import {openSync,readSync,closeSync,fstatSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {impact,verify} from './demo/profile.mjs';
@@ -23,7 +24,7 @@ try {
   const [cmd,...args]=process.argv.slice(2);
   if(['impact','trace'].includes(cmd)&&args.length===2){
     console.log(JSON.stringify(impact(...args,cmd==='trace')));
-  } else if(cmd==='verify'&&args.length===4){
+  } else if((cmd==='verify'&&args.length===4)||(cmd==='oscal'&&args.length===6)){
     const [file,pin,scope,time]=args;
     const raw=read(file),current=read(scope);
     if(digest(raw)!==pin)throw Error('Digest mismatch');
@@ -33,9 +34,10 @@ try {
     const wasm=readFileSync(new URL('./demo/control.wasm',import.meta.url));
     const {instance}=await WebAssembly.instantiate(wasm);
     const report=verify(instance.exports,raw,versions,Number(time));
-    console.log(JSON.stringify({...report,packet:pin,current:digest(current),checker:digest(wasm)}));
+    const bound={...report,packet:pin,current:digest(current),checker:digest(wasm)};
+    console.log(JSON.stringify(cmd==='oscal'?exportObservation(bound,args[4],args[5]):bound));
     if(report.reasons.length)process.exitCode=1;
-  } else throw Error('verify CASE SHA256 CONTEXT TICK | impact ID NODE | trace ID NODE');
+  } else throw Error('verify CASE SHA256 CONTEXT TICK | oscal CASE SHA256 CONTEXT TICK PLAN COLLECTED | impact ID NODE | trace ID NODE');
 } catch(error) {
   console.error(JSON.stringify({error:error instanceof SyntaxError?'Invalid JSON':error.message}));
   process.exitCode=2;
