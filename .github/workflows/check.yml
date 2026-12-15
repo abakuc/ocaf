@@ -7,7 +7,21 @@ on:
 permissions:
   contents: read
 jobs:
+  no-new-python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Keep the public profile free of Python sources and scripts
+        run: |
+          git ls-files -z | node --input-type=module -e '
+            import fs from "node:fs";
+            for(const file of fs.readFileSync(0,"utf8").split("\0").filter(Boolean)){
+              if(!fs.lstatSync(file).isFile() || /\.(py[ciwz]?|ipynb)$/i.test(file) || /^#![^\n]*python/i.test(fs.readFileSync(file,"utf8")))process.exit(1);
+            }'
   implementation:
+    name: implementation-${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:

@@ -5,3 +5,38 @@ OCAF is a draft interchange format and executable example for assessing controls
 See [the framework](docs/framework.md), [the wire contract](specs/protocol.md) and [proof boundaries](proofs/README.md).
 
 Code and schemas are MIT. Framework documentation is CC BY 4.0. See [licensing](NOTICE.md).
+
+## Reproduce a decision
+
+Download either architecture's artifact from a successful [reference run](https://github.com/abakuc/ocaf/actions/workflows/check.yml).
+Unpack it in an empty directory. Review the source revision and verify the
+file inventory with `sha256sum -c SHA256SUMS`. A co-delivered checksum detects
+damage. Authenticate the source revision and verifier independently before use.
+Alternatively, build from reviewed source with Rustup, Make and Node 22 via
+`make check`. Once built, the following commands need only Node and local files.
+
+```sh
+node ocaf.mjs verify examples/payment.json 718fabc5c3f998db3c35a733b92b7db1314ccc87fb6baf254c5c080bae9cb45d examples/context.json 10
+node ocaf.mjs impact RC-001 policy
+node ocaf.mjs trace RC-001 claim
+```
+
+Expect a **blocked payment** and **supported synthetic case**. The £55,000
+request lacks its second reviewer. Change tick 10 to 100 and the same packet
+requires reassessment. Exit 0 means a matching, in-scope example or a successful
+graph query. Exit 1 requires review. Exit 2 indicates an input or runtime error.
+The JSON report identifies the packet, context and WebAssembly module by digest.
+The module digest alone does not identify the CLI or its host.
+
+## Try the control lab
+
+Serve the built `demo` directory using a static server on localhost, for example
+`busybox httpd -f -p 127.0.0.1:8080 -h demo`. Open http://127.0.0.1:8080/.
+Choose Alice as second reviewer, then change the policy revision. Download
+the original packet and use its displayed digest in the command above. To
+recreate the changed context, copy examples/context.json and set policy to v2
+without changing key order. The lab uses synthetic data entirely in the browser.
+
+See [control examples](docs/controls.md), the [integration plan](docs/integration.md)
+and [how to assess a denial](docs/denial.md). This is a draft profile. It has
+no authority to approve real transactions or certify compliance.
