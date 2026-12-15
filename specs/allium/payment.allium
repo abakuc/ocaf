@@ -1,0 +1,40 @@
+-- allium: 3
+enum Flag { no | yes }
+entity Payment {
+    separated: Flag
+    sufficient: Flag
+    unmodified: Flag
+    accepted: Flag
+}
+given { item: Payment }
+rule Permit {
+    when: Permit(separated, sufficient, unmodified)
+    requires: separated = yes
+    requires: sufficient = yes
+    requires: unmodified = yes
+    ensures: item.separated = separated
+    ensures: item.sufficient = sufficient
+    ensures: item.unmodified = unmodified
+    ensures: item.accepted = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.separated = no
+    ensures: item.sufficient = no
+    ensures: item.unmodified = no
+    ensures: item.accepted = no
+}
+invariant NeedsSeparated { item.accepted = no or item.separated = yes }
+invariant NeedsSufficient { item.accepted = no or item.sufficient = yes }
+invariant NeedsUnmodified { item.accepted = no or item.unmodified = yes }
+surface PaymentSurface {
+    facing view: Payment
+    exposes:
+        view.separated
+        view.sufficient
+        view.unmodified
+        view.accepted
+    provides:
+        Permit(separated: Flag, sufficient: Flag, unmodified: Flag)
+        Reset()
+}

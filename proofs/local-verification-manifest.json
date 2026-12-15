@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ocaf-payment",
+    "repo": "ocaf",
+    "source": "specs/allium/payment.allium",
+    "initial": "specs/allium/payment.initial.json",
+    "source_sha256": "sha256:80b0fabf24900b4d78ae642f3414cc56733567097cbb7b7cd8ba921e76a97b76",
+    "initial_sha256": "sha256:6eaa920e2a2e3beb3f194ea7d1e5b1c44417bb57f415f620bcc477e4140d331b",
+    "required_yes": {
+      "Permit": [
+        "separated",
+        "sufficient",
+        "unmodified"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Permit",
+        "remove": "    requires: separated = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Permit",
+        "remove": "    requires: sufficient = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Permit",
+        "remove": "    requires: unmodified = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "ocaf-assessment",
+    "repo": "ocaf",
+    "source": "specs/allium/assessment.allium",
+    "initial": "specs/allium/assessment.initial.json",
+    "source_sha256": "sha256:47b9bdc08e25bb640e938172e6066bc055d27eaf136a1e2a57af70b252b71598",
+    "initial_sha256": "sha256:5986242a7c14ba82a5b4ab315928de773a9eac64de679621677d849663891377",
+    "required_yes": {
+      "Support": [
+        "bound",
+        "fresh",
+        "reproduced",
+        "passing"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Support",
+        "remove": "    requires: bound = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Support",
+        "remove": "    requires: fresh = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Support",
+        "remove": "    requires: reproduced = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Support",
+        "remove": "    requires: passing = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  }
+]

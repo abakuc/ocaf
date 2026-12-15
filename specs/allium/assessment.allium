@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity Assessment {
+    bound: Flag
+    fresh: Flag
+    reproduced: Flag
+    passing: Flag
+    accepted: Flag
+}
+given { item: Assessment }
+rule Support {
+    when: Support(bound, fresh, reproduced, passing)
+    requires: bound = yes
+    requires: fresh = yes
+    requires: reproduced = yes
+    requires: passing = yes
+    ensures: item.bound = bound
+    ensures: item.fresh = fresh
+    ensures: item.reproduced = reproduced
+    ensures: item.passing = passing
+    ensures: item.accepted = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.bound = no
+    ensures: item.fresh = no
+    ensures: item.reproduced = no
+    ensures: item.passing = no
+    ensures: item.accepted = no
+}
+invariant NeedsBound { item.accepted = no or item.bound = yes }
+invariant NeedsFresh { item.accepted = no or item.fresh = yes }
+invariant NeedsReproduced { item.accepted = no or item.reproduced = yes }
+invariant NeedsPassing { item.accepted = no or item.passing = yes }
+surface AssessmentSurface {
+    facing view: Assessment
+    exposes:
+        view.bound
+        view.fresh
+        view.reproduced
+        view.passing
+        view.accepted
+    provides:
+        Support(bound: Flag, fresh: Flag, reproduced: Flag, passing: Flag)
+        Reset()
+}
