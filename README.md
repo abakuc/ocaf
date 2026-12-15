@@ -65,3 +65,5 @@ unimatrix release verify transport/envelope.json --source "$COMMIT" --version oc
 CI generates a disposable key. Using transport/test.pub exercises integrity
 only. It cannot establish organisational identity. Retain original layout
 outside transport for replay. Never run files merely because a bundle verifies.
+
+For an independent challenge, use the [assessment brief and negative controls](docs/assessment.md).
