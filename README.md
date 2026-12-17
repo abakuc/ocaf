@@ -6,6 +6,8 @@ See [the framework](docs/framework.md), [the wire contract](specs/protocol.md) a
 
 Code and schemas are MIT. Framework documentation is CC BY 4.0. See [licensing](NOTICE.md).
 
+The [UI assurance profile candidate](docs/ui-assurance.md) exercises the existing control lab and records the limits of the browser evidence.
+
 ## Reproduce a decision
 
 Download either architecture's artifact from a successful [reference run](https://github.com/abakuc/ocaf/actions/workflows/check.yml).
