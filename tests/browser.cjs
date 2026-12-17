@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome'});
+ const browser=await chromium.launch(process.env.OCAF_CHROMIUM==='bundled' ? {} : {channel:'chrome'});
  try{
   const page=await browser.newPage();
   page.setDefaultTimeout(7000);
@@ -12,6 +12,7 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>document.querySelector('#hash').textContent.length===64);
   assert.equal(await page.textContent('#hash'),require('fs').readFileSync('examples/SHA256SUMS','utf8').slice(0,64));
   assert.equal(await page.textContent('#decision'),'Block');
+  await require('./payment-ui.cjs')(browser,page);
   await page.selectOption('#second','Alice');
   assert.equal(await page.textContent('#decision'),'Allow');
   await page.selectOption('#change','policy');
