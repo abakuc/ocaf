@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const source=process.argv[2];
 if(!/^[a-f0-9]{40}$/.test(source))throw Error('Invalid source');
-const assets=['context.json','control.wasm','observation.json','ocaf.mjs','oscal.mjs','payment.json','profile.mjs','replay.json'].map(name=>{
+const assets=['context.json','control.wasm','latinum-changed.json','latinum-context.json','latinum-observation.json','latinum-recovery.json','latinum-replay.json','observation.json','ocaf.mjs','oscal.mjs','payment.json','profile.mjs','replay.json'].map(name=>{
  const data=readFileSync('transport/assets/'+name);
  return {name,role:name==='control.wasm'?'browser_wasm':'metadata',sha256:'sha256:'+createHash('sha256').update(data).digest('hex'),size:data.length};
 });

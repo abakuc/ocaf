@@ -45,6 +45,8 @@ jobs:
       - name: Export an OSCAL assessment observation
         run: |
           node ocaf.mjs oscal examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 https://example.org/synthetic-plan "$(date -u +%FT%T.000Z)" > observation.json
+          node ocaf.mjs verify examples/latinum-recovery.json ac7b92a4ed9dc61471f3709dbdcd23b8be6bf0d31960e8a1f1d6108a859d6580 examples/latinum-context.json 10 > latinum-replay.json
+          node ocaf.mjs oscal examples/latinum-recovery.json ac7b92a4ed9dc61471f3709dbdcd23b8be6bf0d31960e8a1f1d6108a859d6580 examples/latinum-context.json 10 https://example.org/latinum-plan "$(date -u +%FT%T.000Z)" > latinum-observation.json
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         if: runner.arch == 'X64'
         with:
@@ -62,6 +64,7 @@ jobs:
             const ajv=new (require("ajv"))({strict:false,allErrors:true});
             require("ajv-formats")(ajv);
             const check=ajv.compile(require(process.env.RUNNER_TEMP+"/schema.json"));
+            if(!check(require("./latinum-observation.json")))throw Error(JSON.stringify(check.errors));
             if(!check(require("./observation.json")))throw Error(JSON.stringify(check.errors));'
           cargo build --manifest-path unimatrix/Cargo.toml --locked -p unimatrix
           bash interop/rehearse.sh unimatrix/target/debug/unimatrix "$GITHUB_SHA"
@@ -85,8 +88,8 @@ jobs:
           git rev-parse HEAD > revision.txt
           rustc -Vv >> revision.txt
           node -v >> revision.txt
-          sha256sum demo/* examples/* schemas/* ocaf.mjs oscal.mjs replay.json revision.txt > SHA256SUMS
-          cat revision.txt replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          sha256sum demo/* examples/* schemas/* ocaf.mjs oscal.mjs latinum-*.json replay.json revision.txt > SHA256SUMS
+          cat revision.txt latinum-replay.json replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ocaf-${{ runner.arch }}-${{ github.sha }}
@@ -98,6 +101,8 @@ jobs:
             ocaf.mjs
             oscal.mjs
             observation.json
+            latinum-observation.json
+            latinum-replay.json
             transport/
             LICENSE
             NOTICE.md

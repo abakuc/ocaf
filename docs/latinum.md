@@ -1,0 +1,29 @@
+# Did recovery meet its target?
+
+A [Latinum](https://github.com/abakuc/latinum/tree/e11728e977228bebbaf4fba1dc69900d01c3b215)
+exercise supplies the scenario. This synthetic RC-008 example assumes recovery was exercised.
+Nobody supplied a measured impact tolerance. Encode those inputs as true and false.
+The expected control decision is **block**. A verifier returning success confirms
+that the blocked decision follows the recorded inputs.
+
+After `make check`, run from the repository root.
+
+```sh
+pin=ac7b92a4ed9dc61471f3709dbdcd23b8be6bf0d31960e8a1f1d6108a859d6580
+node ocaf.mjs verify examples/latinum-recovery.json "$pin" examples/latinum-context.json 10
+node ocaf.mjs verify examples/latinum-recovery.json "$pin" examples/latinum-changed.json 10
+node ocaf.mjs verify examples/latinum-recovery.json "$pin" examples/latinum-context.json 100
+```
+
+Expect exit codes 0, 1 and 1. A successor requires a new assessment, as does
+reaching the expiry tick. Ticks model validity and do not measure recovery time.
+The packet pins the software revision, the SHA-256 of specs/delivery.allium
+and the SHA-256 of conformance/rig.md at that revision. The procedure is a test
+plan. This fixture does not attest that every step ran.
+
+The [engine exercise](https://github.com/abakuc/latinum/actions/runs/50311358719)
+and [Unimatrix arithmetic example](https://github.com/abakuc/unimatrix/pull/65)
+address ledger behaviour and mathematical conservation. Neither supplies a recovery
+deadline. The reference workflow exports a separate OSCAL observation and includes
+it with the case and replay in the temporary signed transport. The test key only
+demonstrates integrity. No production or regulatory assessment follows.

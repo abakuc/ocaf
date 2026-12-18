@@ -8,6 +8,8 @@ Code and schemas are MIT. Framework documentation is CC BY 4.0. See [licensing](
 
 The [UI assurance profile candidate](docs/ui-assurance.md) exercises the existing control lab and records the limits of the browser evidence.
 
+Try the [Latinum recovery case](docs/latinum.md) to see why an exercised recovery can still be blocked.
+
 ## Reproduce a decision
 
 Download either architecture's artifact from a successful [reference run](https://github.com/abakuc/ocaf/actions/workflows/check.yml).
