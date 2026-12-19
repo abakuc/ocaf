@@ -27,3 +27,18 @@ address ledger behaviour and mathematical conservation. Neither supplies a recov
 deadline. The reference workflow exports a separate OSCAL observation and includes
 it with the case and replay in the temporary signed transport. The test key only
 demonstrates integrity. No production or regulatory assessment follows.
+
+## Reassess a console change
+
+The [connected browser exercise](https://github.com/abakuc/latinum/actions/runs/50483603764)
+covers registration, reservations, settlement and restart on the pinned candidate.
+It supplies no recovery time objective. The delivery model and rig plan digests
+are unchanged, but the software changed. Replaying the earlier packet against
+the new context requires reassessment. The new synthetic case still blocks.
+
+```sh
+node ocaf.mjs verify examples/latinum-console.json de47e2a0a511bc14c539a66f26a5430d52c69713748919861d23ba28bc65f074 examples/latinum-console-context.json 10
+```
+
+The new example uses the same illustrative boolean inputs. It does not import
+a CI result as a trusted observation. A merge creates another software identity.

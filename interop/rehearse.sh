@@ -4,7 +4,7 @@ um=$1
 source_id=$2
 umask 077
 mkdir transport transport/assets
-cp examples/latinum-*.json latinum-replay.json latinum-observation.json examples/{payment,context}.json demo/{control.wasm,profile.mjs} ocaf.mjs oscal.mjs replay.json observation.json transport/assets/
+cp examples/latinum-*.json latinum-replay.json latinum-observation.json latinum-console-replay.json latinum-console-observation.json examples/{payment,context}.json demo/{control.wasm,profile.mjs} ocaf.mjs oscal.mjs replay.json observation.json transport/assets/
 node interop/inventory.mjs "$source_id" > transport/inventory.json
 temp=$(mktemp -d)
 trap 'unlink "$temp/key"; rmdir "$temp"' EXIT

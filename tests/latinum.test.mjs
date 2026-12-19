@@ -30,3 +30,19 @@ test('Latinum reassessment follows software change and expiry',()=>{
     if(scope==='changed')assert.deepEqual(report.changed,['software']);
   }
 });
+
+test('console upgrade invalidates previous evidence and still needs a measured target',()=>{
+  const old=run('console-context',10);
+  assert.equal(old.status,1,old.stderr);
+  assert.deepEqual(JSON.parse(old.stdout).changed,['software']);
+  for(const [context,tick,exit] of [['console-context',10,0],['context',10,1],['console-context',100,1]]){
+    const result=spawnSync(process.execPath,[
+      'ocaf.mjs','verify','examples/latinum-console.json','de47e2a0a511bc14c539a66f26a5430d52c69713748919861d23ba28bc65f074',
+      'examples/latinum-'+context+'.json',String(tick)
+    ],{encoding:'utf8'});
+    assert.equal(result.status,exit,result.stderr);
+    const report=JSON.parse(result.stdout);
+    assert.equal(report.assessment,exit?'reassess':'supported_synthetic');
+    if(!exit) assert.equal(report.replayed,'block');
+  }
+});
