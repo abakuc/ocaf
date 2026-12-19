@@ -8,4 +8,4 @@ check: build
 	cargo clippy --locked --all-targets -- -D warnings
 	node --test tests/*.test.mjs
 	node schemas/generate.mjs | cmp - schemas/case.json
-	sha256sum -c examples/SHA256SUMS
+	sha256sum -c examples/SHA256SUMS examples/latinum-console.sha256
