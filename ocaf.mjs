@@ -37,7 +37,23 @@ try {
     const bound={...report,packet:pin,current:digest(current),checker:digest(wasm)};
     console.log(JSON.stringify(cmd==='oscal'?exportObservation(bound,args[4],args[5]):bound));
     if(report.reasons.length)process.exitCode=1;
-  } else throw Error('verify CASE SHA256 CONTEXT TICK | oscal CASE SHA256 CONTEXT TICK PLAN COLLECTED | impact ID NODE | trace ID NODE');
+  } else if(cmd==='graph'&&args.length===4){
+    // Profile 2 glue: the Rust core admits and evaluates; this only moves bytes.
+    const [file,pin,scope,time]=args;
+    const raw=Buffer.from(read(file)),current=Buffer.from(read(scope));
+    if(digest(raw)!==pin)throw Error('Digest mismatch');
+    if(!/^(0|[1-9][0-9]{0,9})$/.test(time)||Number(time)>4294967295)throw Error('Invalid tick');
+    const wasm=readFileSync(new URL('./demo/control.wasm',import.meta.url));
+    const {instance:{exports:core}}=await WebAssembly.instantiate(wasm);
+    const at=core.graph_input();
+    new Uint8Array(core.memory.buffer).set(Buffer.concat([raw,current]),at);
+    const n=core.graph_evaluate(raw.length,current.length,Number(time));
+    if(!n)throw Error('Report too large');
+    const out=JSON.parse(Buffer.from(core.memory.buffer,core.graph_output(),Math.abs(n)).toString());
+    if(n<0)throw Error(out.error+(out.at?' at '+out.at:''));
+    console.log(JSON.stringify({...out,graph:pin,current:digest(current),checker:digest(wasm)}));
+    if(Object.values(out.claims).some(c=>c.status==='withdrawn'))process.exitCode=1;
+  } else throw Error('verify CASE SHA256 CONTEXT TICK | oscal CASE SHA256 CONTEXT TICK PLAN COLLECTED | graph GRAPH SHA256 CURRENT TICK | impact ID NODE | trace ID NODE');
 } catch(error) {
   console.error(JSON.stringify({error:error instanceof SyntaxError?'Invalid JSON':error.message}));
   process.exitCode=2;
