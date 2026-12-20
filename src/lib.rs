@@ -1,5 +1,8 @@
-//! Scalar ABI only. No pointers, imports, clocks or mutable state.
+//! Profile 1 uses a scalar ABI with no pointers, imports, clocks or mutable state.
+//! Profile 2 adds one fixed input buffer and one fixed output buffer, and no imports or clocks.
 #![deny(unsafe_op_in_unsafe_fn)]
+
+pub mod graph;
 
 /// Returns -1 for invalid input, 0 for permitted, otherwise a denial bit mask.
 /// Actor codes: 1 Alice, 2 Bob, 3 Agent, 4 Service, 5 Carol. Zero means absent.
@@ -35,6 +38,58 @@ pub extern "C" fn assess(bound: u32, fresh: u32, replayed: u32, passing: u32) ->
         return -1;
     }
     (15 ^ (bound | (fresh << 1) | (replayed << 2) | (passing << 3))) as i32
+}
+
+const INPUT_BYTES: usize = 2 * graph::MAX_DOCUMENT;
+const OUTPUT_BYTES: usize = 8 * graph::MAX_DOCUMENT;
+static mut INPUT: [u8; INPUT_BYTES] = [0; INPUT_BYTES];
+static mut OUTPUT: [u8; OUTPUT_BYTES] = [0; OUTPUT_BYTES];
+
+/// Where the host writes the graph bytes followed by the current snapshot bytes.
+#[no_mangle]
+pub extern "C" fn graph_input() -> *mut u8 {
+    core::ptr::addr_of_mut!(INPUT).cast()
+}
+
+/// Where [`graph_evaluate`] writes its report or refusal.
+#[no_mangle]
+pub extern "C" fn graph_output() -> *const u8 {
+    core::ptr::addr_of!(OUTPUT).cast()
+}
+
+/// Evaluates profile 2. Returns the length of a JSON report, or the negated length
+/// of a JSON refusal, written at [`graph_output`].
+#[no_mangle]
+pub extern "C" fn graph_evaluate(graph_len: u32, current_len: u32, tick: u32) -> i32 {
+    let (g, c) = (graph_len as usize, current_len as usize);
+    // SAFETY: the module is single threaded and these buffers are only touched here
+    // and by the host between calls. Lengths are checked against the buffer first.
+    let (input, output) = unsafe {
+        (
+            &*core::ptr::addr_of!(INPUT),
+            &mut *core::ptr::addr_of_mut!(OUTPUT),
+        )
+    };
+    let result = if g > graph::MAX_DOCUMENT || c > graph::MAX_DOCUMENT {
+        Err(graph::Refusal {
+            code: "too_large",
+            at: String::new(),
+        })
+    } else {
+        graph::run(&input[..g], &input[g..g + c], tick)
+    };
+    let (text, sign) = match result {
+        Ok(report) => (report, 1),
+        Err(r) => (
+            format!("{{\"at\":\"{}\",\"error\":\"{}\"}}", r.at, r.code),
+            -1,
+        ),
+    };
+    if text.len() > OUTPUT_BYTES {
+        return 0;
+    }
+    output[..text.len()].copy_from_slice(text.as_bytes());
+    sign * text.len() as i32
 }
 
 #[cfg(test)]

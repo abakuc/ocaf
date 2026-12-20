@@ -32,6 +32,22 @@ graph query. Exit 1 requires review. Exit 2 indicates an input or runtime error.
 The JSON report identifies the packet, context and WebAssembly module by digest.
 The module digest alone does not identify the CLI or its host.
 
+## Evaluate an assurance graph (profile 2 candidate)
+
+[Profile 2](specs/protocol.md#ocaf-experimental-profile-2-assurance-graph) is a
+candidate for specification approval. It records claims with their goal
+revision, specification, artifact, evidence and assumptions, and withdraws
+exactly the claims that rest on a changed digest.
+
+```sh
+node ocaf.mjs graph examples/graph.json "$(grep ' examples/graph.json$' examples/graph.sha256 | cut -c1-64)" examples/graph-current.json 10
+```
+
+Every synthetic claim is kept. Use examples/graph-changed.json, where one
+evidence digest changed, and the dependent ledger balance claim is withdrawn
+while the unrelated escrow claim stays supported. Exit 1 means at least one
+claim was withdrawn.
+
 ## Try the control lab
 
 Serve the built `demo` directory using a static server on localhost, for example

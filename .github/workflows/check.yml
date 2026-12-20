@@ -42,6 +42,15 @@ jobs:
           make check
           node ocaf.mjs verify examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 > replay.json
           cat replay.json
+      - name: Evaluate the profile 2 assurance graph
+        run: |
+          pin=$(grep ' examples/graph.json$' examples/graph.sha256 | cut -c1-64)
+          node ocaf.mjs graph examples/graph.json "$pin" examples/graph-current.json 10 > graph-replay.json
+          status=0
+          node ocaf.mjs graph examples/graph.json "$pin" examples/graph-changed.json 10 > graph-changed-replay.json || status=$?
+          test "$status" -eq 1
+          jq -e '.claims["ledger-balance"].status=="withdrawn" and .claims["escrow-release"].status=="supported" and .changed==["evidence:ledger-derivation"]' graph-changed-replay.json
+          cat graph-replay.json graph-changed-replay.json
       - name: Export an OSCAL assessment observation
         run: |
           node ocaf.mjs oscal examples/payment.json "$(cut -c1-64 examples/SHA256SUMS)" examples/context.json 10 https://example.org/synthetic-plan "$(date -u +%FT%T.000Z)" > observation.json
@@ -53,7 +62,7 @@ jobs:
         if: runner.arch == 'X64'
         with:
           repository: abakuc/unimatrix
-          ref: 2d99506d0b20f9e8c9122cc0a3f7f03adead10f0
+          ref: a56042b12b8232b99ad137b3edd1d45b800f129f
           path: unimatrix
           persist-credentials: false
       - name: Check OSCAL schema and rehearse signed Unimatrix transport
@@ -68,8 +77,16 @@ jobs:
             const check=ajv.compile(require(process.env.RUNNER_TEMP+"/schema.json"));
             if(!check(require("./latinum-observation.json")))throw Error(JSON.stringify(check.errors));
             if(!check(require("./latinum-console-observation.json")))throw Error(JSON.stringify(check.errors));
-            if(!check(require("./observation.json")))throw Error(JSON.stringify(check.errors));'
+            if(!check(require("./observation.json")))throw Error(JSON.stringify(check.errors));
+            const graph=new (require("ajv/dist/2020"))({strict:true,allErrors:true}).compile(require("./schemas/graph.json"));
+            for(const file of ["graph","graph-current","graph-changed"])
+              if(!graph(require("./examples/"+file+".json")))throw Error(file+JSON.stringify(graph.errors));'
           cargo build --manifest-path unimatrix/Cargo.toml --locked -p unimatrix
+          pin=$(jq -r '.evidence["ledger-derivation"].replay.pin' examples/graph.json)
+          epoch=$(jq -r '.evidence["ledger-derivation"].replay.epoch' examples/graph.json)
+          unimatrix/target/debug/unimatrix verify-derivation --offline --expect "$pin" --now "$epoch" < examples/graph-derivation.json > derivation-replay.json
+          jq -e '.replay=="matched" and .discharged==1 and .obligations==1 and .mathematical=="not_evaluated"' derivation-replay.json
+          if unimatrix/target/debug/unimatrix verify-derivation --offline --expect "$pin" --now 100 < examples/graph-derivation.json; then exit 1; fi
           bash interop/rehearse.sh unimatrix/target/debug/unimatrix "$GITHUB_SHA"
       - name: Exercise desktop and narrow browser layouts
         if: runner.arch == 'X64'
@@ -91,8 +108,8 @@ jobs:
           git rev-parse HEAD > revision.txt
           rustc -Vv >> revision.txt
           node -v >> revision.txt
-          sha256sum demo/* examples/* schemas/* ocaf.mjs oscal.mjs latinum-*.json replay.json revision.txt > SHA256SUMS
-          cat revision.txt latinum-replay.json replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          sha256sum demo/* examples/* schemas/* ocaf.mjs oscal.mjs latinum-*.json replay.json graph-replay.json graph-changed-replay.json revision.txt > SHA256SUMS
+          cat revision.txt latinum-replay.json replay.json graph-replay.json SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ocaf-${{ runner.arch }}-${{ github.sha }}
@@ -116,5 +133,8 @@ jobs:
             docs/
             proofs/README.md
             replay.json
+            graph-replay.json
+            graph-changed-replay.json
+            derivation-replay.json
             revision.txt
             SHA256SUMS

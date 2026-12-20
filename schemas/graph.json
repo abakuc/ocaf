@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abakuc/ocaf/blob/main/schemas/graph.json",
+  "title": "OCAF experimental profile 2",
+  "description": "Structure only. Canonical bytes, set order and the rules in specs/protocol.md are checked by the reference core.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/graph"
+    },
+    {
+      "$ref": "#/$defs/current"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "^[ !#-\\[\\]-~]+$"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/id"
+        },
+        "class": {
+          "enum": [
+            "proven",
+            "tested",
+            "observed",
+            "attested",
+            "unknown"
+          ]
+        },
+        "method": {
+          "$ref": "#/$defs/id"
+        },
+        "property": {
+          "$ref": "#/$defs/id"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                },
+                "pin": {
+                  "$ref": "#/$defs/digest"
+                },
+                "verifier": {
+                  "const": "por-v1"
+                }
+              },
+              "required": [
+                "epoch",
+                "pin",
+                "verifier"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/digest"
+        },
+        "specification": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "Verified",
+            "Rejected",
+            "Inconclusive",
+            "Unsupported",
+            "ResourceExhausted",
+            "InfrastructureFailed",
+            "Cancelled"
+          ]
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "artifact",
+        "class",
+        "method",
+        "property",
+        "replay",
+        "result",
+        "specification",
+        "status",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "argument": {
+          "$ref": "#/$defs/text"
+        },
+        "artifact": {
+          "$ref": "#/$defs/id"
+        },
+        "assertion": {
+          "enum": [
+            "verified",
+            "rejected",
+            "not_established"
+          ]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "class": {
+          "enum": [
+            "proven",
+            "tested",
+            "observed",
+            "attested"
+          ]
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "goal": {
+          "$ref": "#/$defs/id"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        },
+        "method": {
+          "$ref": "#/$defs/id"
+        },
+        "property": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "id",
+            "statement"
+          ],
+          "additionalProperties": false
+        },
+        "qualification": {
+          "type": "object",
+          "properties": {
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/digest"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "not_evaluated",
+                "qualified",
+                "not_qualified"
+              ]
+            }
+          },
+          "required": [
+            "receipt",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "specification": {
+          "$ref": "#/$defs/id"
+        },
+        "validity": {
+          "type": "object",
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "expires": {
+              "$ref": "#/$defs/time"
+            },
+            "issued": {
+              "$ref": "#/$defs/time"
+            }
+          },
+          "required": [
+            "conditions",
+            "expires",
+            "issued"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "argument",
+        "artifact",
+        "assertion",
+        "assumptions",
+        "class",
+        "dependencies",
+        "evidence",
+        "goal",
+        "limitations",
+        "method",
+        "property",
+        "qualification",
+        "scope",
+        "specification",
+        "validity"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "artifacts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "claims": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/claim"
+          },
+          "minProperties": 1
+        },
+        "evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "goals": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "schema": {
+          "const": "ocaf.graph.v2"
+        },
+        "specifications": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "tools": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      },
+      "required": [
+        "artifacts",
+        "claims",
+        "evidence",
+        "goals",
+        "schema",
+        "specifications",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "current": {
+      "type": "object",
+      "properties": {
+        "artifacts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "goals": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "schema": {
+          "const": "ocaf.current.v2"
+        },
+        "specifications": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "tools": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      },
+      "required": [
+        "artifacts",
+        "evidence",
+        "goals",
+        "schema",
+        "specifications",
+        "tools"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
