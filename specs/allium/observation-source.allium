@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity ObservationSource {
+    assigned: Flag
+    independent: Flag
+    scoped: Flag
+    undisputed: Flag
+    eligible: Flag
+}
+given { item: ObservationSource }
+rule Admit {
+    when: Admit(assigned, independent, scoped, undisputed)
+    requires: assigned = yes
+    requires: independent = yes
+    requires: scoped = yes
+    requires: undisputed = yes
+    ensures: item.assigned = assigned
+    ensures: item.independent = independent
+    ensures: item.scoped = scoped
+    ensures: item.undisputed = undisputed
+    ensures: item.eligible = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.assigned = no
+    ensures: item.independent = no
+    ensures: item.scoped = no
+    ensures: item.undisputed = no
+    ensures: item.eligible = no
+}
+invariant NeedsAssignment { item.eligible = no or item.assigned = yes }
+invariant NeedsSeparation { item.eligible = no or item.independent = yes }
+invariant NeedsScope { item.eligible = no or item.scoped = yes }
+invariant NeedsConflictCheck { item.eligible = no or item.undisputed = yes }
+surface ObservationSourceSurface {
+    facing view: ObservationSource
+    exposes:
+        view.assigned
+        view.independent
+        view.scoped
+        view.undisputed
+        view.eligible
+    provides:
+        Admit(assigned: Flag, independent: Flag, scoped: Flag, undisputed: Flag)
+        Reset()
+}
