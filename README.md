@@ -87,3 +87,5 @@ only. It cannot establish organisational identity. Retain original layout
 outside transport for replay. Never run files merely because a bundle verifies.
 
 For an independent challenge, use the [assessment brief and negative controls](docs/assessment.md).
+
+See the [proposed feed control mapping](specs/feed-controls.md) for synthetic profile 2 cases.

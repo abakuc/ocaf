@@ -70,5 +70,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "ocaf-observation-source",
+    "repo": "ocaf",
+    "source": "specs/allium/observation-source.allium",
+    "initial": "specs/allium/observation-source.initial.json",
+    "source_sha256": "sha256:6fe39e76bdd0226cee019f00d358aecf8198e57e0693a2b1e165f28848586c14",
+    "initial_sha256": "sha256:6144508c251474217f2575cc754d3179d7897818545bd3efea4cd4c5dc21bc46",
+    "required_yes": {
+      "Admit": [
+        "assigned",
+        "independent",
+        "scoped",
+        "undisputed"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Admit",
+        "remove": "    requires: assigned = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: independent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: scoped = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: undisputed = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

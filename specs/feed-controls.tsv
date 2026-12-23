@@ -1,0 +1,12 @@
+control	rules	assumption	observation	falsifier
+integrity	U01 U02 U03 U04 U05 U20 U21 U22 U23 U32	pinned-keys	original bytes and issuer resolve once at index 0 under a checked signed root and inclusion path	change sibling or schema and still accept
+provenance	U02 U06 U07 U13 U31	pinned-spec	correction and signed withdrawal cite the original claim and exact specification and dependencies	replace specification with a namesake
+authority	U11 U12 U19 U27 U28 U29 U30	authenticated-grants	historical issuer accepted at tick 10 and replica denied release by policy despite valid signature	let a replica approve release
+independence	U09 U10 U11 U12 U15 U39	distinct-custodians	opposing reports retained and two keys under one operator counted once with no success from copying	count an extra independent vote for the same operator
+portability	U14 U20 U21 U35	isolated-checker	restored inventory and original envelope verified without network after migration	omit the checker and report replay
+availability	U24 U25 U37 U38	trusted-clock	resumed restore at tick 20 found one of two artifacts before deadline 30 and withheld complete receipt	classify the missing artifact as invalid
+freshness	U07 U18 U28 U29 U40	pinned-withdrawals	decision after compromise withheld current authority and named snapshot limits	use old head to assert current authority
+resilience	U08 U17 U23 U24 U25 U26 U33 U36	bounded-storage	one receipt recovered after retry and index rebuild with fork flagged and quota enforced	reassign position on retry
+isolation	U16 U34	authenticated-tenant	tenant B denied read and discovery of tenant A with no identifier in hints or logs	expose a private digest in a notification
+governance	U05 U06 U19 U27 U35	pinned-policy	policy change during signing halted append and preserved previous head and lineage	commit under obsolete policy
+traceability	U04 U13 U14 U15 U30 U31	pinned-candidate	exact binary specification proof and receipt linked to separate replay and qualification fields	accept an earlier candidate proof
