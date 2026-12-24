@@ -42,3 +42,20 @@ node ocaf.mjs verify examples/latinum-console.json de47e2a0a511bc14c539a66f26a54
 
 The new example uses the same illustrative boolean inputs. It does not import
 a CI result as a trusted observation. A merge creates another software identity.
+
+## Three-profile market replay
+
+The [offline projection](../interop/market.mjs) binds one bounded comparison
+to six claims under profile 2. Provide the original reader JSON, its separately
+held sha256: digest, a JSON map of sha256: pins for goal, specification,
+artifact (source inventory) and tool (reader), and a new empty directory.
+
+    node interop/market.mjs report.json "$pin" pins.json private > private/pin
+    node ocaf.mjs graph private/graph.json "$(cat private/pin)" private/current.json 10
+
+The generated current file is a replay fixture. Supply independently held
+current references for reassessment. Ticks are logical. All six claims stay
+not established, including when the graph checks succeed. An authorised
+operator must authenticate the original archives, reviewer identity and
+scope, record attempts and retention, and verify a separate review receipt
+before any qualification. No reviewer, publication or release is inferred.
