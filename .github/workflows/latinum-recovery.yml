@@ -1,0 +1,66 @@
+name: Latinum recovery example
+on:
+  workflow_call:
+    outputs:
+      decision:
+        description: Synthetic recovery decision only
+        value: ${{ jobs.example.outputs.decision }}
+      assessment:
+        description: Applicability to the caller revision
+        value: ${{ jobs.example.outputs.assessment }}
+permissions:
+  contents: read
+jobs:
+  example:
+    name: OCAF synthetic replay (no approval)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      decision: ${{ steps.replay.outputs.decision }}
+      assessment: ${{ steps.replay.outputs.assessment }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: abakuc/ocaf
+          ref: 21785f6948531971e341690c22bbe9ed88d447b2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Build pinned OCAF example
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
+          make build
+      - name: Replay control and check reassessment
+        id: replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          mkdir evidence
+          pin=ac7b92a4ed9dc61471f3709dbdcd23b8be6bf0d31960e8a1f1d6108a859d6580
+          context=examples/latinum-context.json
+          jq -cj --arg sha "$GITHUB_SHA" '.software=$sha' "$context" > evidence/caller.json
+          replay() {
+            local code=0
+            node ocaf.mjs verify examples/latinum-recovery.json "$pin" "$1" "$2" > "evidence/$3.json" || code=$?
+            test "$code" = "$4"
+            jq -e --arg pin "$pin" --arg reason "$5" '
+              .packet==$pin and .id=="RC-008" and .observed=="block" and .replayed=="block" and
+              .independence=="unestablished" and
+              (if $reason=="" then .assessment=="supported_synthetic" and .reasons==[]
+               else .assessment=="reassess" and .reasons==[$reason] end)
+            ' "evidence/$3.json"
+          }
+          replay "$context" 10 original 0 ""
+          replay evidence/caller.json 10 successor 1 changed
+          jq -e '.changed==["software"]' evidence/successor.json
+          replay "$context" 100 expired 1 outside_validity
+          printf 'decision=block\nassessment=reassess\n' >> "$GITHUB_OUTPUT"
+          echo 'RC-008 synthetic example reproduced a block. Changed software requires reassessment. No application approval.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: evidence/
+          name: ocaf-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
