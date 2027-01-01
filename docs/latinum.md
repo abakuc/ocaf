@@ -59,3 +59,10 @@ not established, including when the graph checks succeed. An authorised
 operator must authenticate the original archives, reviewer identity and
 scope, record attempts and retention, and verify a separate review receipt
 before any qualification. No reviewer, publication or release is inferred.
+
+## Optional GitHub Actions pilot
+
+The [read-only client](../integrations/abakuc/README.md) is a separate
+experiment for observing release evidence. The reusable workflow in
+.github/workflows/latinum-recovery.yml replays the pinned synthetic example
+without workload permissions. Neither result changes the other.
