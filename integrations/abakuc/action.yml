@@ -1,0 +1,41 @@
+name: Abakuc read-only MCP client
+description: Inspect release evidence using the current GitHub Actions job identity
+inputs:
+  binding:
+    description: Reviewed Abakuc workload binding ID
+    required: true
+  public-key:
+    description: Independently pinned Ed25519 public JWK x for decision requests
+    required: false
+  tag:
+    description: Release tag to query together with image-digest
+    required: false
+  image-digest:
+    description: Immutable sha256 image digest
+    required: false
+outputs:
+  observation:
+    description: Read-only observation with no deployment authority
+    value: ${{ steps.read.outputs.observation }}
+runs:
+  using: composite
+  steps:
+    - id: read
+      uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+      env:
+        CLIENT_ROOT: ${{ github.action_path }}
+        BINDING: ${{ inputs.binding }}
+        PIN: ${{ inputs.public-key }}
+        TAG: ${{ inputs.tag }}
+        DIGEST: ${{ inputs.image-digest }}
+      with:
+        script: |
+          const {pathToFileURL} = require('node:url')
+          const {read} = await import(pathToFileURL(process.env.CLIENT_ROOT + '/read.mjs').href)
+          try {
+            const result = await read(core, process.env)
+            core.setOutput('observation', result)
+            await core.summary.addRaw('Abakuc MCP · ' + result + '. Observation only.').write()
+          } catch {
+            core.setFailed('Abakuc read failed. Check the binding, policy, quota and candidate.')
+          }
